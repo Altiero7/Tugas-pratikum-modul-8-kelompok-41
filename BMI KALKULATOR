@@ -1,0 +1,163 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class BMICalculator extends JFrame {
+
+    // Variabel untuk menyimpan komponen GUI
+    private JTextField fieldBerat;
+    private JTextField fieldTinggi;
+    private JLabel labelHasil;
+    private JLabel labelKategori;
+
+    // Constructor
+    public BMICalculator() {
+
+        setTitle("BMI Calculator");
+        setSize(400, 350);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        // Panel utama
+        JPanel panelUtama = new JPanel();
+        panelUtama.setLayout(new BorderLayout(10, 10));
+        panelUtama.setBorder(BorderFactory.createEmptyBorder(20, 20, 15, 20));
+
+        // Judul
+        JLabel judul = new JLabel("BMI CALCULATOR", SwingConstants.CENTER);
+        judul.setFont(new Font("Arial", Font.BOLD, 22));
+
+        panelUtama.add(judul, BorderLayout.NORTH);
+
+        // Panel input
+        JPanel panelInput = new JPanel(new GridLayout(2, 2, 10, 15));
+
+        JLabel labelBerat = new JLabel("Berat Badan (kg):");
+        fieldBerat = new JTextField();
+
+        JLabel labelTinggi = new JLabel("Tinggi Badan (cm):");
+        fieldTinggi = new JTextField();
+
+        panelInput.add(labelBerat);
+        panelInput.add(fieldBerat);
+        panelInput.add(labelTinggi);
+        panelInput.add(fieldTinggi);
+
+        // Panel tengah
+        JPanel panelTengah = new JPanel(new BorderLayout(10, 15));
+        panelTengah.add(panelInput, BorderLayout.NORTH);
+
+        // Panel hasil
+        JPanel panelHasil = new JPanel(new GridLayout(2, 1, 5, 5));
+
+        labelHasil = new JLabel("BMI: -", SwingConstants.CENTER);
+        labelKategori = new JLabel("Kategori: -", SwingConstants.CENTER);
+
+        labelHasil.setFont(new Font("Arial", Font.BOLD, 18));
+        labelKategori.setFont(new Font("Arial", Font.PLAIN, 15));
+
+        panelHasil.add(labelHasil);
+        panelHasil.add(labelKategori);
+
+        panelTengah.add(panelHasil, BorderLayout.CENTER);
+
+        panelUtama.add(panelTengah, BorderLayout.CENTER);
+
+        // Tombol
+        JButton tombolHitung = new JButton("Hitung BMI");
+        JButton tombolReset = new JButton("Reset");
+
+        tombolHitung.addActionListener(e -> hitungBMI());
+        tombolReset.addActionListener(e -> resetForm());
+
+        JPanel panelTombol = new JPanel(new FlowLayout());
+        panelTombol.add(tombolHitung);
+        panelTombol.add(tombolReset);
+
+        // Watermark
+        JLabel watermark = new JLabel(
+                "Kelompok 41 Shift 06",
+                SwingConstants.CENTER
+        );
+
+        watermark.setFont(new Font("Arial", Font.ITALIC, 11));
+
+        JPanel panelBawah = new JPanel(new BorderLayout());
+        panelBawah.add(panelTombol, BorderLayout.CENTER);
+        panelBawah.add(watermark, BorderLayout.SOUTH);
+
+        panelUtama.add(panelBawah, BorderLayout.SOUTH);
+
+        add(panelUtama);
+    }
+
+    // Method untuk menghitung BMI
+    private void hitungBMI() {
+
+        try {
+            double berat = Double.parseDouble(fieldBerat.getText());
+            double tinggi = Double.parseDouble(fieldTinggi.getText());
+
+            if (berat <= 0 || tinggi <= 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Berat dan tinggi harus lebih dari 0!"
+                );
+                return;
+            }
+
+            // Mengubah tinggi dari cm menjadi meter
+            tinggi = tinggi / 100;
+
+            // Menghitung BMI
+            double bmi = berat / (tinggi * tinggi);
+
+            // Menentukan kategori BMI
+            String kategori;
+
+            if (bmi < 18.5) {
+                kategori = "Berat Badan Kurang";
+            } else if (bmi < 25) {
+                kategori = "Rentang Normal";
+            } else if (bmi < 30) {
+                kategori = "Berat Badan Berlebih";
+            } else {
+                kategori = "Obesitas";
+            }
+
+            labelHasil.setText(
+                    String.format("BMI: %.2f", bmi)
+            );
+
+            labelKategori.setText(
+                    "Kategori: " + kategori
+            );
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Masukkan berat dan tinggi dalam bentuk angka!"
+            );
+        }
+    }
+
+    // Method untuk mereset input
+    private void resetForm() {
+
+        fieldBerat.setText("");
+        fieldTinggi.setText("");
+
+        labelHasil.setText("BMI: -");
+        labelKategori.setText("Kategori: -");
+    }
+
+    // Method utama
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            BMICalculator aplikasi = new BMICalculator();
+            aplikasi.setVisible(true);
+        });
+    }
+}
